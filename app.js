@@ -230,7 +230,7 @@ async function abrirFicha(id) {
     <button class="btn sec" onclick="reportar('usuario','${p.user_id}')">🚩 Reportar cuenta</button>` : ""}</div>` : "";
 
   const acciones = !p.user_id ? "" : esDueno
-    ? `<button class="btn" onclick="cambiarEstado(${p.id},'${otro}')">Marcar como ${otro.toLowerCase()}</button>`
+        ? `<button class="btn" onclick="cambiarEstado(${p.id},'${otro}')">Marcar como ${otro.toLowerCase()}</button><button class="btn sec" onclick="editarPublicacion(${p.id})">✏️ Editar</button>`
     : usuario
       ? `<button class="btn" onclick="abrirChat(${p.id},'${p.user_id}')">💬 Enviar mensaje</button><button class="btn sec" onclick="reportar('publicacion',${p.id})">🚩 Reportar publicación</button>`
       : `<button class="btn" onclick="login()">Inicia sesión para escribir</button>`;
@@ -478,10 +478,12 @@ $("#btnMensajes").onclick = async () => {
 };
 
 // ===== PUBLICAR (requiere sesión y perfil) =====
-let mapSel = null, marcador = null;
+let mapSel = null, marcador = null, editando = null;
 $("#btnNueva").onclick = () => {
   if (!usuario) { alert("Inicia sesión con Google para publicar."); return login(); }
   if (!perfil) { alert("Primero completa tu perfil."); return abrirPerfil(); }
+    if (editando) { $("#formNueva").reset(); if (marcador) { marcador.remove(); marcador = null; } }
+  editando = null; modoForm();
   actualizarForm(); $("#formDlg").showModal(); setTimeout(() => mapSel && mapSel.invalidateSize(), 150);
 };
 $("#cerrarForm").onclick = () => $("#formDlg").close();
@@ -539,7 +541,28 @@ function vistaPrevia(input, img) {
 }
 vistaPrevia($("#fotoPub"), $("#vistaPrevia"));
 
-
+// ===== EDITAR una publicación propia =====
+function modoForm() {
+  $("#formNueva h2").textContent = editando ? "Editar publicación" : "Publicar un animal";
+  $("#formNueva button[type=submit]").textContent = editando ? "Guardar cambios" : "Publicar";
+}
+function editarPublicacion(id) {
+  const p = publicaciones.find(x => x.id === id); if (!p) return;
+  const f = $("#formNueva");
+  $("#ficha").close();
+  f.reset(); editando = p; modoForm();
+  f.elements.seccion.value = p.seccion;
+  actualizarForm();                       // llena los estados y muestra los campos que corresponden
+  f.elements.estado.value = p.estado;
+  ["nombre", "especie", "tamano", "raza", "ciudad", "descripcion", "salud", "requisitos", "whatsapp"].forEach(k => { f.elements[k].value = p[k] ?? ""; });
+  f.elements.lat.value = p.lat ?? ""; f.elements.lng.value = p.lng ?? "";
+  if (p.lat != null) {
+    const pos = L.latLng(p.lat, p.lng); mapSel.setView(pos, 15);
+    if (marcador) marcador.setLatLng(pos); else marcador = L.marker(pos).addTo(mapSel);
+  }
+  const img = $("#vistaPrevia"); if (img && p.foto) { img.src = p.foto; img.hidden = false; }  // foto actual
+  $("#formDlg").showModal(); setTimeout(() => mapSel && mapSel.invalidateSize(), 150);
+}
 $("#formNueva").onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target, boton = f.querySelector('button[type="submit"]');
@@ -552,13 +575,15 @@ $("#formNueva").onsubmit = async (e) => {
   if (d.whatsapp && d.whatsapp.length !== 10) return alert("El WhatsApp debe tener 10 dígitos (sin el 52).");
   boton.disabled = true; boton.textContent = "Publicando…";
   try {
-    d.foto = archivo ? await subirFoto(archivo) : "";
-    const { error } = await db.from("publicaciones").insert(d);
-    if (error) throw error;
+       d.foto = archivo ? await subirFoto(archivo) : (editando ? editando.foto : "");
+    const consulta = editando ? db.from("publicaciones").update(d).eq("id", editando.id) : db.from("publicaciones").insert(d);
+    const { data: res, error } = await consulta.select();
+    if (error || !res || !res.length) throw error || new Error("No tienes permiso para modificar esta publicación.");
+    editando = null;
     f.reset(); if (marcador) { marcador.remove(); marcador = null; }
     $("#formDlg").close(); await cargar(); cambiarSeccion(d.seccion);
   } catch (err) { alert("No se pudo publicar: " + err.message); }
-  finally { boton.disabled = false; boton.textContent = "Publicar"; }
+    finally { boton.disabled = false; modoForm(); }
 };
 
 // ===== Secciones y filtros =====
