@@ -526,6 +526,20 @@ async function buscarEnMapa() {
 ["#buscaCalle", "#formNueva [name=ciudad]"].forEach(sel =>
   $(sel)?.addEventListener("input", () => { clearTimeout(temporizador); temporizador = setTimeout(buscarEnMapa, 900); }));
 
+// Vista previa de la foto al elegirla (no se sube nada todavía)
+function vistaPrevia(input, img) {
+  input.addEventListener("change", () => {
+    const archivo = input.files[0];
+    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+    if (!archivo || !archivo.type.startsWith("image/")) { img.hidden = true; img.removeAttribute("src"); return; }
+    img.dataset.url = URL.createObjectURL(archivo);
+    img.src = img.dataset.url; img.hidden = false;
+  });
+  input.form.addEventListener("reset", () => { img.hidden = true; }); // se oculta al publicar o limpiar
+}
+vistaPrevia($("#fotoPub"), $("#vistaPrevia"));
+
+
 $("#formNueva").onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target, boton = f.querySelector('button[type="submit"]');
