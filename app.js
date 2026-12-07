@@ -5,7 +5,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ESTADOS = { perdidas: ["En búsqueda", "Encontrado"], adopcion: ["En adopción", "Adoptado"],
                   todos: ["En búsqueda", "En adopción"], finales: ["Encontrado", "Adoptado"] };
-const DONAR_URL = ""; // pega aquí tu enlace de Mercado Pago, Ko-fi o PayPal
+const DONAR_URL = "https://ko-fi.com/oushetnigga";
 const EMOJI = { Perro: "🐶", Gato: "🐱", Otro: "🐾" };
 const $ = (s) => document.querySelector(s);
 let usuario = null, perfil = null, esAdmin = false, noLeidos = 0, canal = null;
