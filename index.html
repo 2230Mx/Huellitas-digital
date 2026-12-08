@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2b4a6b">
   <title>Huellitas a Casa | Mascotas perdidas y adopción de animales</title>
   <meta name="description" content="Plataforma gratuita para publicar y buscar mascotas perdidas, encontradas y en adopción. Reencuentra a tu mascota o adopta un nuevo compañero.">
   <link rel="canonical" href="https://huellitas-digital.vercel.app/">
@@ -10,6 +11,7 @@
   <meta property="og:description" content="Mascotas perdidas y adopción responsable en un solo lugar.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://huellitas-digital.vercel.app/">
+  <!-- Si usas Google Search Console, pega aquí tu línea <meta name="google-site-verification" ...> -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -17,28 +19,81 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- ===== Encabezado: logo · secciones · acciones ===== -->
   <header class="top">
-    <a class="logo" href="#">🐾 Huellitas a Casa</a>
-    <nav>
+    <a class="logo" href="./" aria-label="Huellitas a Casa, inicio">🐾 <span>Huellitas a Casa</span></a>
+
+    <nav class="secciones" aria-label="Secciones">
       <button class="tab active" data-seccion="todos">Todos</button>
-      <button class="tab" data-seccion="perdidas">Mascotas perdidas</button>
+      <button class="tab" data-seccion="perdidas">Perdidos</button>
       <button class="tab" data-seccion="adopcion">Adopción</button>
       <button class="tab" data-seccion="finales">💛 Finales felices</button>
-      <button class="btn" id="btnNueva">Publicar un animal</button>
-      <button class="tab" id="btnQuejas" hidden>🛡 Quejas <span class="badge" id="badgeQuejas" hidden></span></button>
-      <button class="tab" id="btnMensajes" hidden>💬 Mensajes <span class="badge" id="badge" hidden></span></button>
-      <button class="btn sec claro" id="btnLogin">Entrar con Google</button>
-      <span id="sesion" hidden>
-        <button class="tab" id="btnPerfil">👤 <span id="nombreUsuario"></span></button>
-        <button class="tab" id="btnSalir">Salir</button>
-      </span>
     </nav>
+
+    <div class="acciones-top">
+      <button class="btn" id="btnNueva">+ Publicar</button>
+      <button class="icono" id="btnQuejas" title="Buzón de quejas" aria-label="Buzón de quejas" hidden>🛡<span class="txt">Quejas</span> <span class="badge" id="badgeQuejas" hidden></span></button>
+      <button class="icono" id="btnMensajes" title="Mensajes" aria-label="Mensajes" hidden>💬<span class="txt">Mensajes</span> <span class="badge" id="badge" hidden></span></button>
+      <button class="btn sec claro" id="btnLogin">Entrar<span class="txt"> con Google</span></button>
+      <span id="sesion" hidden>
+        <button class="icono" id="btnPerfil" title="Mi perfil">👤 <span id="nombreUsuario"></span></button>
+        <button class="icono" id="btnSalir" title="Cerrar sesión">Salir</button>
+      </span>
+    </div>
   </header>
 
+  <!-- ===== Inicio ===== -->
   <section class="hero">
     <h1>Ayúdalos a volver a casa</h1>
     <p>Busca animales perdidos o encuentra un nuevo compañero para adoptar.</p>
     <div class="stats-hero" id="statsHero"></div>
+    <a class="btn" href="#listado">Ver casos ↓</a>
+  </section>
+
+  <!-- ===== Listado de animales ===== -->
+  <main id="listado">
+    <div class="listado-cab">
+      <h2>Casos de animales</h2>
+      <p>Explora los casos activos, filtra por zona y ayuda a que vuelvan a casa.</p>
+    </div>
+
+    <form class="filtros" id="filtros" role="search" aria-label="Filtros de búsqueda">
+      <input type="search" id="fCiudad" placeholder="Ciudad o zona" aria-label="Ciudad o zona">
+      <select id="fEspecie" aria-label="Especie"><option value="">Todas las especies</option><option>Perro</option><option>Gato</option><option>Otro</option></select>
+      <select id="fTamano" aria-label="Tamaño"><option value="">Cualquier tamaño</option><option>Pequeño</option><option>Mediano</option><option>Grande</option></select>
+      <select id="fEstado" aria-label="Estado"></select>
+      <select id="fOrden" aria-label="Orden"><option value="nuevo">Más recientes</option><option value="viejo">Más antiguos</option></select>
+    </form>
+
+    <div class="barra-lista">
+      <p id="conteo" class="conteo"></p>
+      <span class="meta">🔴 Perdidos · 🔵 En adopción</span>
+      <div class="segmento" role="group" aria-label="Tipo de vista">
+        <button class="tab active" id="vLista">☰ Lista</button>
+        <button class="tab" id="vMapa">🗺 Mapa</button>
+      </div>
+    </div>
+
+    <div id="lista" class="grid"></div>
+    <div id="mapaGeneral" class="mapaGeneral" hidden></div>
+
+    <div class="publicidad">Publicidad · Espacio disponible para negocios locales</div>
+  </main>
+
+  <!-- ===== Cómo funciona · Impacto · Aliados ===== -->
+  <section class="bloque">
+    <h2>¿Cómo funciona?</h2>
+    <div class="pasos">
+      <div><b>1</b><h3>Publica</h3><p>Entra con Google y sube la foto, los datos y la ubicación del animal.</p></div>
+      <div><b>2</b><h3>Comparte</h3><p>Cada caso tiene su propio enlace para difundirlo por WhatsApp y redes.</p></div>
+      <div><b>3</b><h3>Reencuentra</h3><p>Escríbele a quien publicó por el chat y marca el caso como resuelto.</p></div>
+    </div>
+  </section>
+
+  <section class="bloque">
+    <h2>Nuestro impacto</h2>
+    <p class="meta">Avance real hacia las metas del proyecto.</p>
+    <div class="impacto" id="impacto"></div>
   </section>
 
   <section class="bloque">
@@ -46,57 +101,39 @@
     <p class="meta">Veterinarias, tiendas y estéticas caninas pueden anunciarse aquí y apoyar la causa.</p>
     <div class="aliados">
       <article class="aliado">
-        <span class="etiqueta">Publicidad</span>
+        <span class="etiqueta">Ejemplo</span>
         <div class="logo-aliado">🏥</div>
-        <h3>Veterinaria Patitas Felices (ejemplo)</h3>
-        <p>Consultas, vacunas y esterilización a precio accesible. 10 % de descuento a quienes adopten con Huellitas a Casa.</p>
-        <p class="meta">📍 Centro · 🕘 Lun a Sáb, 9:00 a 19:00</p>
-        <a class="btn" href="https://wa.me/520000000000" target="_blank" rel="noopener">Contactar</a>
+        <h3>Tu veterinaria aquí</h3>
+        <p>Así se vería tu anuncio: nombre, una promoción corta, zona y horario de atención.</p>
+        <p class="meta">📍 Zona · 🕘 Horario</p>
       </article>
-      <article class="aliado vacio-aliado">
+      <article class="aliado invita">
         <div class="logo-aliado">➕</div>
-        <h3>Tu negocio aquí</h3>
-        <p>Anuncia tu veterinaria, tienda o estética canina y apoya a Huellitas a Casa.</p>
+        <h3>Sé nuestro aliado</h3>
+        <p>Anuncia tu negocio y apoya a Huellitas a Casa. Escríbenos y te contamos los paquetes.</p>
+        <!-- CAMBIA ESTE CORREO por el del proyecto -->
+        <a class="btn" href="mailto:tu-correo@example.com?subject=Quiero%20ser%20aliado%20de%20Huellitas%20a%20Casa">Quiero ser aliado</a>
       </article>
     </div>
   </section>
-  <main>
-    <form class="filtros" id="filtros">
-      <input type="search" id="fCiudad" placeholder="Ciudad o zona">
-      <select id="fEspecie"><option value="">Todas las especies</option><option>Perro</option><option>Gato</option><option>Otro</option></select>
-      <select id="fTamano"><option value="">Cualquier tamaño</option><option>Pequeño</option><option>Mediano</option><option>Grande</option></select>
-      <select id="fEstado"></select>
-      <select id="fOrden"><option value="nuevo">Más recientes</option><option value="viejo">Más antiguos</option></select>
-    </form>
-    <p id="conteo" class="conteo"></p>
-    <div class="vista">
-      <button class="tab active" id="vLista">☰ Lista</button>
-      <button class="tab" id="vMapa">🗺 Mapa</button>
-      <span class="meta">🔴 Perdidos · 🟡 En adopción</span>
-    </div>
-    <div id="lista" class="grid"></div>
-    <div id="mapaGeneral" class="mapaGeneral" hidden></div>
-  </main>
-
-  
 
   <section class="donar">
     <h2>Esta plataforma es gratuita gracias a ti</h2>
-    <p>Tu aportación voluntaria ayuda a mantener Huellitas a Casa.</p>
-    <a class="btn" href="#" id="btnDonar">Donar</a>
+    <p>Tu aportación cubre el dominio, el almacenamiento de fotos y el mantenimiento de la plataforma.</p>
+    <button class="btn" id="btnDonar" type="button">Donar</button>
   </section>
 
   <footer>
-    <p>Recomendados para tu mascota: <a href="#">Alimento</a> · <a href="#">Collares con placa</a> · <a href="#">Transportadoras</a> (enlaces de afiliados)</p>
+    <p>Recomendados para tu mascota: <span class="pronto">Alimento</span> <span class="pronto">Collares con placa</span> <span class="pronto">Transportadoras</span> · enlaces de afiliados próximamente</p>
     <p>Huellitas a Casa no realiza rescates ni traslados. Esas acciones dependen de rescatistas y refugios.</p>
   </footer>
 
+  <!-- ===== Modales ===== -->
   <dialog id="ficha"></dialog>
   <dialog id="usuarioDlg"></dialog>
 
-  <!-- Perfil (obligatorio para publicar) -->
   <dialog id="perfilDlg">
-    <form id="perfilForm" method="dialog">
+    <form id="perfilForm" class="formulario" method="dialog">
       <h2>Tu perfil</h2>
       <p class="meta">Tu teléfono no se muestra a nadie. Los demás te escriben por el chat interno.</p>
       <div class="fila">
@@ -113,9 +150,8 @@
     </form>
   </dialog>
 
-  <!-- Publicar -->
   <dialog id="formDlg">
-    <form id="formNueva" method="dialog">
+    <form id="formNueva" class="formulario" method="dialog">
       <h2>Publicar un animal</h2>
       <label>Tipo de publicación
         <select name="seccion" required>
@@ -123,7 +159,7 @@
           <option value="adopcion">En adopción</option>
         </select></label>
       <label>Estado <select name="estado" required></select></label>
-            <label>Foto <input type="file" name="foto" id="fotoPub" accept="image/*"></label>
+      <label>Foto <input type="file" name="foto" id="fotoPub" accept="image/*"></label>
       <img id="vistaPrevia" class="vista-previa" alt="Vista previa de la foto" hidden>
       <label>Nombre (si se conoce) <input name="nombre"></label>
       <div class="fila">
@@ -141,8 +177,8 @@
       </div>
       <label>WhatsApp (opcional, solo números)
         <div class="prefijo"><span>+52</span><input name="whatsapp" data-num inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="10 dígitos" placeholder="10 dígitos"></div></label>
-      <label>Descripción física y de comportamiento <textarea name="descripcion" rows="3" required></textarea></label>
-           <div id="camposAdopcion">
+      <label>Descripción <textarea name="descripcion" rows="3" required></textarea></label>
+      <div id="camposAdopcion">
         <label>Vacunas, esterilización y desparasitación <input name="salud" placeholder="Ej. Vacunada, esterilizada, desparasitada"></label>
         <label>Requisitos de adopción <input name="requisitos" placeholder="Ej. Patio, entrevista previa, seguimiento"></label>
       </div>
@@ -153,12 +189,11 @@
     </form>
   </dialog>
 
-  <!-- Chat interno -->
   <dialog id="chatDlg">
     <div class="det">
       <h2>Chat</h2>
       <div id="chatMsgs" class="chat"></div>
-      <form id="chatForm" class="fila" style="grid-template-columns:1fr auto" method="dialog">
+      <form id="chatForm" class="fila chat-entrada" method="dialog">
         <input id="chatTexto" placeholder="Escribe un mensaje" required autocomplete="off">
         <button class="btn" type="submit">Enviar</button>
       </form>
@@ -166,7 +201,6 @@
     </div>
   </dialog>
 
-  <!-- Bandeja de mensajes -->
   <dialog id="bandejaDlg">
     <div class="det">
       <h2>Mis mensajes</h2>
@@ -175,7 +209,6 @@
     </div>
   </dialog>
 
-  <!-- Buzón de quejas (solo administradores) -->
   <dialog id="quejasDlg">
     <div class="det">
       <h2>Buzón de quejas</h2>
