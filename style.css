@@ -238,3 +238,4 @@ footer .pronto{display:inline-block;margin:.15rem;padding:.1rem .7rem;border:1px
   .det .foto{height:160px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.btn-ruta{justify-self:start}

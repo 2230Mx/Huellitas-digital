@@ -160,7 +160,7 @@ function pintarMapa(lista) {
   const pts = lista.filter(p => p.lat != null);
   pts.forEach(p => L.circleMarker([p.lat, p.lng], { radius: 11, color: "#fff", weight: 3, fillOpacity: 1,
       fillColor: p.seccion === "perdidas" ? "#e5605d" : "#2f7fc1" }).addTo(capaPins)
-    .bindPopup(`<b>${esc(p.nombre) || "Sin nombre"}</b><br>${esc(p.especie)} · ${esc(p.estado)}<br><a href="#caso-${p.id}">Ver ficha</a>`));
+    .bindPopup(`<b>${esc(p.nombre) || "Sin nombre"}</b><br>${esc(p.especie)} · ${esc(p.estado)}<br><a href="#caso-${p.id}">Ver ficha</a> · <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">🧭 Ruta</a>`));
   setTimeout(() => { mapaGen.invalidateSize(); if (pts.length) mapaGen.fitBounds(pts.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 15 }); }, 60);
 }
 
@@ -242,8 +242,10 @@ async function abrirFicha(id) {
   const admin = esAdmin ? `<button class="btn sec" onclick="eliminarPublicacion(${p.id})">🗑 Eliminar (admin)</button>` : "";
 
   // Mapa: se muestra en perdidas y en adopción si la publicación tiene ubicación
+    const ruta = p.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}` : "";
   const mapa = p.lat != null
-    ? `<p class="meta">📍 ${p.seccion === "perdidas" ? "Última vez visto" : "Ubicación del animal"} (zona aproximada)</p><div id="mapaFicha" class="mapaFicha"></div>`
+    ? `<p class="meta">📍 ${p.seccion === "perdidas" ? "Última vez visto" : "Ubicación del animal"} (zona aproximada)</p><div id="mapaFicha" class="mapaFicha"></div>
+       <a class="btn sec btn-ruta" href="${ruta}" target="_blank" rel="noopener">🧭 Ruta en Google Maps</a>`
     : `<div class="mapa">📍 Zona: <b>${esc(p.ciudad)}</b></div>`;
 
     $("#ficha").innerHTML = `<div class="det">${fotoHTML(p)}
